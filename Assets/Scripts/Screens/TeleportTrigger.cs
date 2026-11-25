@@ -11,6 +11,11 @@ public class TeleportTrigger : MonoBehaviour
     [Header("A dónde teletransporta")]
     public Transform destinationSpawnPoint; // objeto vacío ubicado en la entrada de la otra sala
 
+    // NUEVO: a qué sala corresponde el destino de este teleport. Esto es lo único
+    // que este script sabe sobre "salas" — no conoce el audio, solo avisa.
+    [Header("Sala a la que lleva este teleport")]
+    public RoomId destinationRoom;
+
     [Header("Mensaje opcional de transición (va al Debug.Log por ahora)")]
     [TextArea(2, 3)] public string transitionMessage;
 
@@ -62,5 +67,17 @@ public class TeleportTrigger : MonoBehaviour
         playerTransform.rotation = destinationSpawnPoint.rotation;
 
         if (cc != null) cc.enabled = true;
+
+        // NUEVO: avisamos el cambio de sala justo cuando el jugador ya está parado
+        // en el destino. El TeleportTrigger no sabe qué hace nadie con este aviso
+        // (audio, luces, lo que sea) — solo informa.
+        if (RoomTracker.Instance != null)
+        {
+            RoomTracker.Instance.SetCurrentRoom(destinationRoom);
+        }
+        else
+        {
+            Debug.LogWarning("TeleportTrigger: no hay un RoomTracker en la escena, no se pudo avisar el cambio de sala.");
+        }
     }
 }

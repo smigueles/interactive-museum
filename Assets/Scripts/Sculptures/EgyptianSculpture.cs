@@ -1,9 +1,6 @@
 using UnityEngine;
 
-/// <summary>
-/// Escultura egipcia. Scope propio: tipo de pose (de pie / sentada / momiforme),
-/// dinastía, y nota sobre la convención del canon que ilustra esta pieza.
-/// </summary>
+
 public class EgyptianSculpture : Sculpture
 {
     public enum PoseType { DePie, Sentada, Momiforme }

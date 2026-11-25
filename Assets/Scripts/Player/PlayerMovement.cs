@@ -32,7 +32,7 @@ public class PlayerMovement : MonoBehaviour
 
         Vector3 move = transform.right * x + transform.forward * z;
 
-        controller.Move(move * speed * Time.deltaTime);
+        controller.Move(speed * Time.deltaTime * move);
 
         if (controller.isGrounded && velocity.y < 0)
         {
@@ -47,6 +47,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (isMoving)
         {
+            Debug.Log("move");
             stepTimer -= Time.deltaTime;
 
             if (stepTimer <= 0f)

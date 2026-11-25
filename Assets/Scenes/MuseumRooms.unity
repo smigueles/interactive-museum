@@ -305,8 +305,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2033056156}
   m_HandleRect: {fileID: 2033056155}
   m_Direction: 0
-  m_Value: 0
-  m_Size: 1
+  m_Value: 1
+  m_Size: 0.9999999
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -1254,7 +1254,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 893024385}
   m_HandleRect: {fileID: 893024384}
   m_Direction: 2
-  m_Value: 1
+  m_Value: 0
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -1457,6 +1457,8 @@ Transform:
   - {fileID: 189810246}
   - {fileID: 738143923}
   - {fileID: 852145090}
+  - {fileID: 1518334036}
+  - {fileID: 1464645416}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &512418419
@@ -1716,21 +1718,14 @@ MonoBehaviour:
   sculptureName: Khafre
   baseTooltip: "Constructor de la segunda gran pir\xE1mide de Guiza, sentado en su
     trono eterno."
-  renderersToHighlight:
-  - {fileID: 660655987}
-  highlightColor: {r: 1, g: 0.85, b: 0.4, a: 1}
-  maxIntensity: 0.35
-  outlineScale: 1.03
+  pieceLight: {fileID: 1066990513}
+  lightIntensityMultiplier: 1.8
+  lightHighlightColorTint: {r: 1, g: 1, b: 1, a: 0}
   transitionDuration: 0.18
   pose: 1
   dynasty: "Dinast\xEDa IV"
   canonNote: 'La inmovilidad es el mensaje: un cuerpo sentado no necesita gesto ni
     movimiento para comunicar poder absoluto.'
---- !u!23 &660655987 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: -7522282023353160978, guid: a313d3630bcbec9418f17d5c642f1336, type: 3}
-  m_PrefabInstance: {fileID: 1518480368}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &660655988 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8082714778703241911, guid: a313d3630bcbec9418f17d5c642f1336, type: 3}
@@ -1778,10 +1773,9 @@ MonoBehaviour:
   sculptureName: Cleopatra
   baseTooltip: Una de las siete esculturas conocidas de Cleopatra VII que sobreviven
     hasta hoy.
-  renderersToHighlight: []
-  highlightColor: {r: 1, g: 0.85, b: 0.4, a: 1}
-  maxIntensity: 0.35
-  outlineScale: 1.03
+  pieceLight: {fileID: 2029170173}
+  lightIntensityMultiplier: 1.8
+  lightHighlightColorTint: {r: 1, g: 1, b: 1, a: 0}
   transitionDuration: 0.18
   pose: 0
   dynasty: "Dinast\xEDa Ptolemaica"
@@ -2134,10 +2128,9 @@ MonoBehaviour:
   baseTooltip: "El Kouros, figura votiva o funeraria t\xEDpica del per\xEDodo Arcaico
     griego,\r\nheredera directa de las convenciones egipcias de representaci\xF3n
     del cuerpo."
-  renderersToHighlight: []
-  highlightColor: {r: 1, g: 0.85, b: 0.4, a: 1}
-  maxIntensity: 0.35
-  outlineScale: 1.03
+  pieceLight: {fileID: 1796979056}
+  lightIntensityMultiplier: 1.8
+  lightHighlightColorTint: {r: 1, g: 1, b: 1, a: 0}
   transitionDuration: 0.18
   pose: 0
   sculptorOrCanon: "Per\xEDodo Arcaico \u2014 sin atribuci\xF3n individual"
@@ -2410,10 +2403,10 @@ RectTransform:
   - {fileID: 1499538461}
   m_Father: {fileID: 1923468036}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 200, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &908443163
 MonoBehaviour:
@@ -2461,7 +2454,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.392}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3070,6 +3063,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TeleportTrigger
   destinationSpawnPoint: {fileID: 2095597065}
+  destinationRoom: 1
   transitionMessage: Funciona
   cooldownSeconds: 1
 --- !u!65 &1090532819
@@ -3134,10 +3128,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EgyptianSculpture
   sculptureName: Khonsu
   baseTooltip: "Hijo de Am\xF3n y Mut, guardi\xE1n del tiempo y los ciclos."
-  renderersToHighlight: []
-  highlightColor: {r: 1, g: 0.85, b: 0.4, a: 1}
-  maxIntensity: 0.35
-  outlineScale: 1.03
+  pieceLight: {fileID: 1927090671}
+  lightIntensityMultiplier: 1.8
+  lightHighlightColorTint: {r: 1, g: 1, b: 1, a: 0}
   transitionDuration: 0.18
   pose: 2
   dynasty: "Dios lunar \u2014 culto desde el Imperio Nuevo"
@@ -3624,10 +3617,9 @@ MonoBehaviour:
   sculptureName: Ramses_II
   baseTooltip: "El coloso de Rams\xE9s II, uno de los faraones m\xE1s representados
     del Antiguo Egipto."
-  renderersToHighlight: []
-  highlightColor: {r: 1, g: 0.85, b: 0.4, a: 1}
-  maxIntensity: 0.35
-  outlineScale: 1.03
+  pieceLight: {fileID: 1268747135}
+  lightIntensityMultiplier: 1.8
+  lightHighlightColorTint: {r: 1, g: 1, b: 1, a: 0}
   transitionDuration: 0.18
   pose: 0
   dynasty: "Dinast\xEDa XIX"
@@ -4362,10 +4354,9 @@ MonoBehaviour:
   sculptureName: "Disc\xF3bolo"
   baseTooltip: "El Disc\xF3bolo, atribuido a Mir\xF3n, representa al atleta en el
     instante\r\nprevio al lanzamiento del disco."
-  renderersToHighlight: []
-  highlightColor: {r: 1, g: 0.85, b: 0.4, a: 1}
-  maxIntensity: 0.35
-  outlineScale: 1.03
+  pieceLight: {fileID: 2066308631}
+  lightIntensityMultiplier: 1.8
+  lightHighlightColorTint: {r: 1, g: 1, b: 1, a: 0}
   transitionDuration: 0.18
   pose: 0
   sculptorOrCanon: "Mir\xF3n \u2014 per\xEDodo Cl\xE1sico"
@@ -4433,6 +4424,51 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1464645415
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1464645416}
+  - component: {fileID: 1464645417}
+  m_Layer: 0
+  m_Name: RoomTrackerManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1464645416
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1464645415}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 501279253}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1464645417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1464645415}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1064c26fee96c3d4aa86ef69e05f4327, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomTracker
+  startingRoom: 1
 --- !u!43 &1483193554
 Mesh:
   m_ObjectHideFlags: 0
@@ -4692,8 +4728,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4842,6 +4878,58 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1518334035
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1518334036}
+  - component: {fileID: 1518334037}
+  m_Layer: 0
+  m_Name: AmbienceAudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1518334036
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1518334035}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 501279253}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1518334037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1518334035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5215894ad38dab4581a299d1cc2934d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AmbienceAudioManager
+  roomMusicList:
+  - room: 1
+    clip: {fileID: 8300000, guid: 4dbec1d78469ec44a9c9508712055a09, type: 3}
+    volume: 0.6
+  - room: 2
+    clip: {fileID: 8300000, guid: a0a49134cdbfce148a6efe7b1f70380e, type: 3}
+    volume: 0.6
+  crossfadeDuration: 1.5
 --- !u!1001 &1518480368
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7382,6 +7470,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TeleportTrigger
   destinationSpawnPoint: {fileID: 40912372}
+  destinationRoom: 2
   transitionMessage: Funciona
   cooldownSeconds: 1
 --- !u!65 &1904450994
@@ -7447,10 +7536,9 @@ MonoBehaviour:
   sculptureName: StewardAdu
   baseTooltip: 'Un administrador, no un rey: el mismo lenguaje del cuerpo, pensado
     para otra escala.'
-  renderersToHighlight: []
-  highlightColor: {r: 1, g: 0.85, b: 0.4, a: 1}
-  maxIntensity: 0.35
-  outlineScale: 1.03
+  pieceLight: {fileID: 1075820344}
+  lightIntensityMultiplier: 1.8
+  lightHighlightColorTint: {r: 1, g: 1, b: 1, a: 0}
   transitionDuration: 0.18
   pose: 1
   dynasty: "Funcionario \u2014 Imperio Nuevo"
@@ -7716,10 +7804,9 @@ MonoBehaviour:
   sculptureName: Contrapposto
   baseTooltip: "El Contrapposto, asociado al Dor\xEDforo de Policleto, marca la transici\xF3n\r\ngriega
     hacia una representaci\xF3n m\xE1s naturalista del cuerpo humano."
-  renderersToHighlight: []
-  highlightColor: {r: 1, g: 0.85, b: 0.4, a: 1}
-  maxIntensity: 0.35
-  outlineScale: 1.03
+  pieceLight: {fileID: 444528003}
+  lightIntensityMultiplier: 1.8
+  lightHighlightColorTint: {r: 1, g: 1, b: 1, a: 0}
   transitionDuration: 0.18
   pose: 1
   sculptorOrCanon: "Policleto \u2014 Dor\xEDforo (canon de proporciones ideales)"

@@ -23,7 +23,7 @@ public class CrosshairController : MonoBehaviour
 
     [Header("Colores")]
     public Color idleColor = Color.white;
-    public Color activeColor = new Color(1f, 0.85f, 0.4f); // dorado, igual al highlight de Sculpture
+    public Color activeColor = new Color(1f, 0.85f, 0.4f); // dorado
 
     [Header("Tamaño (opcional: crece un poco cuando hay algo interactuable)")]
     public bool growWhenActive = true;
@@ -34,8 +34,7 @@ public class CrosshairController : MonoBehaviour
 
     void Awake()
     {
-        // Singleton simple. Si por error hay dos CrosshairController en la escena,
-        // el segundo se destruye solo (y avisa por consola) para no pisarse.
+        // Singleton simple. 
         if (Instance != null && Instance != this)
         {
             Debug.LogWarning("Ya existe un CrosshairController en la escena. Destruyendo el duplicado.");

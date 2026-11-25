@@ -1,11 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Poné este script en un GameObject vacío de tu escena "MainMenu".
-/// Conectá los botones del Canvas a los métodos públicos desde el Inspector
-/// (OnClick() del botón → arrastrás este GameObject → elegís el método).
-/// </summary>
+
 public class MainMenuManager : MonoBehaviour
 {
     [Header("Nombre EXACTO de la escena del museo (como figura en Build Settings)")]
