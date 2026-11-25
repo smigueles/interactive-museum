@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 
 /// <summary>
 /// Música ambiente por sala, con crossfade suave al cambiar. No sabe nada de
@@ -25,6 +26,10 @@ public class AmbienceAudioManager : MonoBehaviour
     [Header("Crossfade")]
     [SerializeField] private float crossfadeDuration = 1.5f;
 
+    [Header("Audio Mixer")]
+    [Tooltip("Arrastrá el grupo 'Music' de tu MainMixer. Rutea las dos AudioSource que este script crea por código.")]
+    [SerializeField] private AudioMixerGroup musicMixerGroup;
+
     private AudioSource sourceA;
     private AudioSource sourceB;
     private AudioSource activeSource;
@@ -41,6 +46,7 @@ public class AmbienceAudioManager : MonoBehaviour
             src.loop = true;
             src.playOnAwake = false;
             src.volume = 0f;
+            src.outputAudioMixerGroup = musicMixerGroup;
         }
 
         activeSource = sourceA;

@@ -2,7 +2,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 
+/// Menú de pausa. Poné este script en un GameObject vacío de la escena del museo.
+/// ESC abre/cierra el panel. Mientras está abierto, pausa el tiempo del juego
+/// (Time.timeScale = 0) y bloquea el movimiento/interacción, igual que hace
+/// IntroScreenManager al principio.
 ///
 /// Conectá los botones del panel a estos métodos públicos desde el Inspector
 /// (OnClick() del botón → arrastrás este GameObject → elegís el método):
@@ -16,24 +19,38 @@ public class PauseMenuManager : MonoBehaviour
     public GameObject pausePanel;
 
     [Header("Tecla para pausar/reanudar")]
-    public KeyCode pauseKey = KeyCode.Q;
+    public KeyCode pauseKey = KeyCode.Escape;
 
     [Header("Referencias a bloquear mientras está en pausa")]
-    public MonoBehaviour playerMovementScript; 
-    public MonoBehaviour mouseLookScript;      
+    public MonoBehaviour playerMovementScript; // tu script de movimiento FPS (PlayerMovement)
+    public MonoBehaviour mouseLookScript;      // la rotación de cámara (MouseLook), es un script APARTE
     public PlayerInteraction playerInteraction;
 
     [Header("Escena del menú principal (para 'Volver al menú', opcional)")]
     public string mainMenuSceneName = "MainMenu";
 
+    private UIPanelAnimator pausePanelAnimator;
+
     void Start()
     {
-        if (pausePanel != null) pausePanel.SetActive(false);
+        if (pausePanel != null)
+        {
+            pausePanelAnimator = pausePanel.GetComponent<UIPanelAnimator>();
+            pausePanel.SetActive(false);
+        }
     }
 
     void Update()
     {
-        if (GameStateManager.Instance.CurrentState == GameState.Intro) return;
+        // Mientras la intro está activa (GameState.Intro), ESC no hace nada acá:
+        // antes este Update() no sabía nada del estado de la intro y podía abrir
+        // pausa encima de ella. Ahora ambos scripts comparten el mismo estado.
+        GameState state = GameStateManager.Instance.CurrentState;
+        if (state == GameState.Intro) return;
+
+        // Tampoco mientras el diario (bitácora) está abierto: así no se abre la
+        // pausa encima del Tab, ni se pisan los dos congelamientos entre sí.
+        if (state == GameState.Journal) return;
 
         if (Input.GetKeyDown(pauseKey))
         {
@@ -46,7 +63,8 @@ public class PauseMenuManager : MonoBehaviour
     {
         GameStateManager.Instance.SetState(GameState.Paused);
 
-        if (pausePanel != null) pausePanel.SetActive(true);
+        if (pausePanelAnimator != null) pausePanelAnimator.Show();
+        else if (pausePanel != null) pausePanel.SetActive(true);
 
         Time.timeScale = 0f; // congela el juego (física, animaciones, etc.)
 
@@ -54,6 +72,8 @@ public class PauseMenuManager : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+
+        if (AudioMixerController.Instance != null) AudioMixerController.Instance.GoToPaused();
     }
 
     /// <summary>Conectar al botón "Reanudar".</summary>
@@ -63,7 +83,8 @@ public class PauseMenuManager : MonoBehaviour
     {
         GameStateManager.Instance.SetState(GameState.Playing);
 
-        if (pausePanel != null) pausePanel.SetActive(false);
+        if (pausePanelAnimator != null) pausePanelAnimator.Hide();
+        else if (pausePanel != null) pausePanel.SetActive(false);
 
         Time.timeScale = 1f;
 
@@ -71,6 +92,8 @@ public class PauseMenuManager : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+
+        if (AudioMixerController.Instance != null) AudioMixerController.Instance.GoToDefault();
     }
 
     /// <summary>Conectar al botón "Salir" del panel de pausa.</summary>

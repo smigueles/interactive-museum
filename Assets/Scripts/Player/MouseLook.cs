@@ -4,7 +4,9 @@ using UnityEngine.InputSystem;
 public class MouseLook : MonoBehaviour
 {
     public Transform playerBody;
-    public float mouseSensitivity = 200f;
+
+    [Tooltip("Sensibilidad del mouse. Empezá probando valores bajos (1-5) y subí de a poco si lo sentís lento.")]
+    public float mouseSensitivity = 2f;
 
     private float xRotation = 0f;
 
@@ -15,8 +17,8 @@ public class MouseLook : MonoBehaviour
 
     void Update()
     {
-        float mouseX = Mouse.current.delta.x.ReadValue();
-        float mouseY = Mouse.current.delta.y.ReadValue();
+        float mouseX = Mouse.current.delta.x.ReadValue() * mouseSensitivity * Time.deltaTime;
+        float mouseY = Mouse.current.delta.y.ReadValue() * mouseSensitivity * Time.deltaTime;
 
         xRotation -= mouseY;
         xRotation = Mathf.Clamp(xRotation, -90f, 90f);

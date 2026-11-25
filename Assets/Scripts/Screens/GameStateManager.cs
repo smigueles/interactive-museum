@@ -1,9 +1,11 @@
 using UnityEngine;
 
 /// <summary>
-/// Estado global del juego,
+/// Estado global del juego, en reemplazo de los booleanos sueltos
+/// (isPaused, etc.) repartidos entre IntroScreenManager, PauseMenuManager
+/// y JournalManager.
 /// </summary>
-public enum GameState { Intro, Playing, Paused }
+public enum GameState { Intro, Playing, Paused, Journal }
 
 public class GameStateManager : MonoBehaviour
 {
@@ -22,9 +24,6 @@ public class GameStateManager : MonoBehaviour
         }
     }
 
-    // Arranca en Playing: así el juego funciona normalmente aunque
-    // IntroScreenManager no esté en la escena (si lo agregás más adelante,
-    // su propio Start() pasa el estado a Intro).
     public GameState CurrentState { get; private set; } = GameState.Playing;
 
     void Awake()

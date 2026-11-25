@@ -3,7 +3,11 @@ using UnityEngine;
 /// <summary>
 /// Poné este script en un BoxCollider (Is Trigger = true) dentro de la sala actual,
 /// por ejemplo pegado a una de las paredes o en el lugar del vano que cerraste.
-/// Al cruzar, hace fade a negro y teletransporta al jugador a la otra sala.
+///
+/// Ya NO teletransporta automáticamente al tocar: al entrar muestra un cartel
+/// de confirmación (TeleportPromptUI), y solo teletransporta si mientras estás
+/// parado ahí apretás confirmKey. Si te vas sin confirmar, el cartel
+/// desaparece y hay que volver a entrar para que reaparezca.
 /// </summary>
 [RequireComponent(typeof(BoxCollider))]
 public class TeleportTrigger : MonoBehaviour
@@ -11,42 +15,87 @@ public class TeleportTrigger : MonoBehaviour
     [Header("A dónde teletransporta")]
     public Transform destinationSpawnPoint; // objeto vacío ubicado en la entrada de la otra sala
 
-    // NUEVO: a qué sala corresponde el destino de este teleport. Esto es lo único
-    // que este script sabe sobre "salas" — no conoce el audio, solo avisa.
     [Header("Sala a la que lleva este teleport")]
     public RoomId destinationRoom;
+
+    [Header("Confirmación (en vez de teletransportar directo al tocar)")]
+    [Tooltip("Tecla para confirmar el cambio de sala mientras estás parado en la zona.")]
+    public KeyCode confirmKey = KeyCode.E;
+
+    [Tooltip("Usa {0} para el nombre de la sala destino.")]
+    public string promptFormat = "¿Entrar a {0}? [E]";
 
     [Header("Mensaje opcional de transición (va al Debug.Log por ahora)")]
     [TextArea(2, 3)] public string transitionMessage;
 
-    [Header("Evitar que el trigger se dispare en loop si el spawn point queda muy pegado a otro trigger")]
+    [Header("Evitar reaccionar justo después de teletransportar a otra zona pegada")]
     public float cooldownSeconds = 1f;
     private float lastTeleportTime = -999f;
+
+    private bool playerInZone = false;
+    private Transform playerInZoneTransform;
+    private CharacterController playerInZoneCC;
 
     void OnTriggerEnter(Collider other)
     {
         if (!other.CompareTag("Player")) return;
         if (Time.time - lastTeleportTime < cooldownSeconds) return;
 
+        playerInZone = true;
+        playerInZoneTransform = other.transform;
+        playerInZoneCC = other.GetComponent<CharacterController>();
+
+        if (TeleportPromptUI.Instance != null)
+        {
+            TeleportPromptUI.Instance.Show(string.Format(promptFormat, destinationRoom));
+        }
+    }
+
+    void OnTriggerStay(Collider other)
+    {
+        if (!playerInZone || !other.CompareTag("Player")) return;
+
+        if (Input.GetKeyDown(confirmKey))
+        {
+            ConfirmTeleport();
+        }
+    }
+
+    void OnTriggerExit(Collider other)
+    {
+        if (!other.CompareTag("Player")) return;
+
+        playerInZone = false;
+        playerInZoneTransform = null;
+        playerInZoneCC = null;
+
+        if (TeleportPromptUI.Instance != null) TeleportPromptUI.Instance.Hide();
+    }
+
+    private void ConfirmTeleport()
+    {
+        lastTeleportTime = Time.time;
+        playerInZone = false;
+
+        if (TeleportPromptUI.Instance != null) TeleportPromptUI.Instance.Hide();
+
         Debug.Log("Anda");
 
-        lastTeleportTime = Time.time;
-
         // Guardamos referencias necesarias ANTES de que empiece el fade
-        CharacterController cc = other.GetComponent<CharacterController>();
-        Transform playerTransform = other.transform;
+        Transform pt = playerInZoneTransform;
+        CharacterController cc = playerInZoneCC;
 
         if (!string.IsNullOrEmpty(transitionMessage))
             Debug.Log($"[Teleport] {transitionMessage}");
 
         if (FadeScreenController.Instance != null)
         {
-            FadeScreenController.Instance.FadeAndExecute(() => TeleportPlayer(playerTransform, cc));
+            FadeScreenController.Instance.FadeAndExecute(() => TeleportPlayer(pt, cc));
         }
         else
         {
             // Si no hay FadeScreenController en la escena, teletransporta igual sin fade
-            TeleportPlayer(playerTransform, cc);
+            TeleportPlayer(pt, cc);
         }
     }
 
@@ -68,7 +117,7 @@ public class TeleportTrigger : MonoBehaviour
 
         if (cc != null) cc.enabled = true;
 
-        // NUEVO: avisamos el cambio de sala justo cuando el jugador ya está parado
+        // Avisamos el cambio de sala justo cuando el jugador ya está parado
         // en el destino. El TeleportTrigger no sabe qué hace nadie con este aviso
         // (audio, luces, lo que sea) — solo informa.
         if (RoomTracker.Instance != null)
