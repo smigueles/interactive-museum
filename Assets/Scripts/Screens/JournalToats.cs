@@ -13,6 +13,8 @@ using TMPro;
 /// </summary>
 public class JournalToast : MonoBehaviour
 {
+    public static JournalToast Instance { get; private set; }
+
     [Header("Referencias UI (armar en un Canvas aparte, esquina de pantalla)")]
     [SerializeField] private CanvasGroup canvasGroup;   // en el panel raíz del toast
     [SerializeField] private TMP_Text label;
@@ -35,6 +37,7 @@ public class JournalToast : MonoBehaviour
 
     private void Awake()
     {
+        Instance = this;
         canvasGroup.alpha = 0f;
         gameObject.SetActive(false);
     }
@@ -44,6 +47,18 @@ public class JournalToast : MonoBehaviour
         if (running != null) StopCoroutine(running);
         gameObject.SetActive(true);
         running = StartCoroutine(RunToast(string.IsNullOrEmpty(message) ? defaultMessage : message));
+    }
+
+    /// <summary>
+    /// Corta el toast al instante, sin fade, lo use quien lo use (por ejemplo
+    /// JournalManager.Open(), para que no quede superpuesto con el diario).
+    /// </summary>
+    public void ForceHide()
+    {
+        if (running != null) StopCoroutine(running);
+        running = null;
+        canvasGroup.alpha = 0f;
+        gameObject.SetActive(false);
     }
 
     private IEnumerator RunToast(string message)
@@ -85,7 +100,9 @@ public class JournalToast : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += Time.deltaTime;
+            // unscaledDeltaTime: para que no se congele a mitad de camino si
+            // el juego se pausa (Time.timeScale = 0) mientras el toast se desvanece.
+            elapsed += Time.unscaledDeltaTime;
             canvasGroup.alpha = Mathf.Lerp(from, to, duration > 0f ? elapsed / duration : 1f);
             yield return null;
         }

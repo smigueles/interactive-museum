@@ -29,6 +29,8 @@ public class JournalManager : MonoBehaviour
     private readonly List<string> savedNames = new List<string>();
     private readonly Dictionary<string, string> entries = new Dictionary<string, string>();
 
+    private UIPanelAnimator journalPanelAnimator;
+
     void Awake()
     {
         // Singleton básico: si ya hay uno, este se destruye (evita duplicados entre salas)
@@ -39,7 +41,11 @@ public class JournalManager : MonoBehaviour
         }
         Instance = this;
 
-        if (journalPanel != null) journalPanel.SetActive(false);
+        if (journalPanel != null)
+        {
+            journalPanelAnimator = journalPanel.GetComponent<UIPanelAnimator>();
+            journalPanel.SetActive(false);
+        }
     }
 
     void Update()
@@ -61,7 +67,17 @@ public class JournalManager : MonoBehaviour
     {
         GameStateManager.Instance.SetState(GameState.Journal);
 
-        if (journalPanel != null) journalPanel.SetActive(true);
+        // Si el toast de la bitácora está mostrándose justo cuando se abre el
+        // diario, lo cortamos de una para que no queden las dos UI superpuestas.
+        if (JournalToast.Instance != null) JournalToast.Instance.ForceHide();
+
+        // Mismo motivo: si el tooltip (F) o el hint del crosshair estaban
+        // activos justo cuando se abre el diario, se quedarían congelados
+        // en pantalla (desactivar el script no los esconde solo).
+        if (playerInteraction != null) playerInteraction.ForceHideInteractionUI();
+
+        if (journalPanelAnimator != null) journalPanelAnimator.Show();
+        else if (journalPanel != null) journalPanel.SetActive(true);
 
         Time.timeScale = 0f; // congela el juego, igual que la pausa
 
@@ -70,6 +86,8 @@ public class JournalManager : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
+        if (AudioMixerController.Instance != null) AudioMixerController.Instance.GoToPaused();
+
         RefreshUI();
     }
 
@@ -77,7 +95,8 @@ public class JournalManager : MonoBehaviour
     {
         GameStateManager.Instance.SetState(GameState.Playing);
 
-        if (journalPanel != null) journalPanel.SetActive(false);
+        if (journalPanelAnimator != null) journalPanelAnimator.Hide();
+        else if (journalPanel != null) journalPanel.SetActive(false);
 
         Time.timeScale = 1f;
 
@@ -85,6 +104,8 @@ public class JournalManager : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+
+        if (AudioMixerController.Instance != null) AudioMixerController.Instance.GoToDefault();
     }
 
     private void SetPlayerControlsEnabled(bool enabled)
@@ -104,7 +125,10 @@ public class JournalManager : MonoBehaviour
         entries[sculptureName] = tooltipText;
         savedNames.Add(sculptureName);
 
-        // feedback simple en consola; si querés, acá podés disparar un sonido o un popup de "¡guardado!"
+        // Feedback visual + sonoro: el toast con el efecto de escritura y los
+        // sonidos (writeSound/confirmSound) ya asignados en su Inspector.
+        if (JournalToast.Instance != null) JournalToast.Instance.Show();
+
         Debug.Log($"Bitácora: se guardó '{sculptureName}' ({savedNames.Count} piezas en total)");
     }
 

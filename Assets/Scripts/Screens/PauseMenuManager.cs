@@ -66,6 +66,11 @@ public class PauseMenuManager : MonoBehaviour
         if (pausePanelAnimator != null) pausePanelAnimator.Show();
         else if (pausePanel != null) pausePanel.SetActive(true);
 
+        // Mismo motivo que en JournalManager: si el tooltip o el hint del
+        // crosshair estaban activos justo al pausar, quedarían congelados
+        // en pantalla detrás del panel de pausa.
+        if (playerInteraction != null) playerInteraction.ForceHideInteractionUI();
+
         Time.timeScale = 0f; // congela el juego (física, animaciones, etc.)
 
         SetPlayerControlsEnabled(false);

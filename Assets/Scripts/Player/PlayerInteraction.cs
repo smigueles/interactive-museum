@@ -10,9 +10,20 @@ public class PlayerInteraction : MonoBehaviour
 
     [Header("UI de tooltip (referenciá tu Text/TextMeshPro acá)")]
     public GameObject tooltipPanel;   // el panel/fondo del tooltip, se activa/desactiva
-    public TMPro.TextMeshProUGUI tooltipText; 
+    public TMPro.TextMeshProUGUI tooltipText; // si usás TextMeshPro. Si usás UI.Text legacy, cambiá el tipo.
+
     private Sculpture currentSculpture; // guarda a qué escultura estamos mirando ahora
-    [SerializeField] private JournalToast journalToast;
+    private string lastHitName = ""; // solo para el log de diagnóstico
+
+    private void OnEnable()
+    {
+        // Cuando este script se vuelve a activar (al salir de Pausa o del Diario,
+        // por ejemplo), olvidamos qué pieza creíamos estar mirando. Así, si
+        // seguís apuntando a la misma escultura de antes, el próximo Update()
+        // la trata como "recién detectada" y re-sincroniza el crosshair
+        // (color + hint) en vez de dejarlo en el estado forzado por la pausa.
+        currentSculpture = null;
+    }
 
     void Update()
     {
@@ -30,6 +41,12 @@ public class PlayerInteraction : MonoBehaviour
             // así funciona aunque el collider esté en un hijo y el script en el contenedor padre.
             Sculpture sculpture = hit.collider.GetComponentInParent<Sculpture>();
 
+            // DIAGNÓSTICO TEMPORAL: borrá este bloque cuando el highlight ande.
+            if (hit.collider.name != lastHitName)
+            {
+                lastHitName = hit.collider.name;
+                Debug.Log($"Raycast pegó en '{hit.collider.name}' | Sculpture encontrada: {(sculpture != null ? sculpture.SculptureName : "NINGUNA")}");
+            }
 
             if (sculpture != null)
             {
@@ -63,14 +80,13 @@ public class PlayerInteraction : MonoBehaviour
                 if (Input.GetKeyDown(KeyCode.E) && JournalManager.Instance != null)
                 {
                     JournalManager.Instance.AddEntry(sculpture.SculptureName, sculpture.GetTooltip());
-                    journalToast.Show();
                 }
 
-                return; 
+                return; // ya resolvimos este frame, no seguimos
             }
         }
 
-       
+        // Si llegamos acá: el raycast no pegó en nada, o pegó en algo sin componente Sculpture
         if (currentSculpture != null)
         {
             currentSculpture.SetHighlight(false);
@@ -85,10 +101,36 @@ public class PlayerInteraction : MonoBehaviour
     {
         if (tooltipPanel != null) tooltipPanel.SetActive(true);
         if (tooltipText != null) tooltipText.text = text;
+
+        // Mientras se ve el tooltip completo, el hint del crosshair ("F: Inspeccionar...")
+        // sobra ahí mismo y se pisa con el texto real: lo ocultamos.
+        if (CrosshairController.Instance != null) CrosshairController.Instance.SetHintVisible(false);
     }
 
     void HideTooltip()
     {
         if (tooltipPanel != null) tooltipPanel.SetActive(false);
+
+        // Al soltar F (o al perder la pieza), el hint vuelve. Si además se perdió
+        // la pieza del todo, el SetActive(false) de más abajo lo vuelve a tapar
+        // en el mismo frame, así que no hay parpadeo.
+        if (CrosshairController.Instance != null) CrosshairController.Instance.SetHintVisible(true);
+    }
+
+    /// <summary>
+    /// Apaga de una todo el feedback visual propio (tooltip + crosshair activo/hint),
+    /// sin esperar al próximo Update(). Lo llaman JournalManager.Open() y
+    /// PauseMenuManager.Pause() justo antes de desactivar este script, para que
+    /// no quede nada de esto colgado en pantalla tapándose con el diario/pausa.
+    /// </summary>
+    public void ForceHideInteractionUI()
+    {
+        if (tooltipPanel != null) tooltipPanel.SetActive(false);
+
+        if (CrosshairController.Instance != null)
+        {
+            CrosshairController.Instance.SetActive(false);
+            CrosshairController.Instance.SetHintVisible(false);
+        }
     }
 }
