@@ -49,7 +49,10 @@ public class ExitTourTrigger : MonoBehaviour
         playerInZone = false;
         if (TeleportPromptUI.Instance != null) TeleportPromptUI.Instance.Hide();
 
-        Time.timeScale = 1f; // importante: si estabas en pausa/diario, restaurar antes de cambiar de escena
+        Time.timeScale = 1f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
         SceneManager.LoadScene(mainMenuSceneName);
     }
 }
