@@ -24,6 +24,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (!controller.enabled) return;
         Vector2 keyboardInput = GetMovementInput();
         float x = keyboardInput.x;
         float z = keyboardInput.y;

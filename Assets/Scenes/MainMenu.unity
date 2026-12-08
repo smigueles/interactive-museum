@@ -2684,7 +2684,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b35dca9ae00ef1949a9d52866b1eea51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuManager
-  museumSceneName: MuseumRooms
+  museumSceneName: Core
   instructionsPanel: {fileID: 533617301}
   curatorialPanel: {fileID: 648014779}
 --- !u!4 &1139902616

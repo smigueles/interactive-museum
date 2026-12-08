@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 public class MainMenuManager : MonoBehaviour
 {
     [Header("Nombre EXACTO de la escena del museo (como figura en Build Settings)")]
-    public string museumSceneName = "Museo";
+    public string museumSceneName = "Core";
 
     [Header("Panel de instrucciones (se prende/apaga con el botón)")]
     public GameObject instructionsPanel;
