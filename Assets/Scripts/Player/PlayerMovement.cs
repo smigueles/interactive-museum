@@ -48,7 +48,6 @@ public class PlayerMovement : MonoBehaviour
 
         if (isMoving)
         {
-            Debug.Log("move");
             stepTimer -= Time.deltaTime;
 
             if (stepTimer <= 0f)

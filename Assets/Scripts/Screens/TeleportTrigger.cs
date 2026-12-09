@@ -9,6 +9,9 @@ public class TeleportTrigger : MonoBehaviour
     public string destinationSceneName;
     public string destinationSpawnPointName = "SpawnPoint";
 
+    [Header("Nombre a mostrar en el mensaje (ej: 'Grecia')")]
+    public string displayName = "la sala";
+
     [Header("Sala a la que lleva este teleport (para el RoomTracker)")]
     public RoomId destinationRoom;
 
@@ -34,7 +37,7 @@ public class TeleportTrigger : MonoBehaviour
         playerInZoneCC = other.GetComponent<CharacterController>();
 
         if (TeleportPromptUI.Instance != null)
-            TeleportPromptUI.Instance.Show(string.Format(promptFormat, destinationSceneName));
+            TeleportPromptUI.Instance.Show(string.Format(promptFormat, displayName));
     }
 
     void OnTriggerStay(Collider other)
@@ -57,7 +60,7 @@ public class TeleportTrigger : MonoBehaviour
         if (TeleportPromptUI.Instance != null) TeleportPromptUI.Instance.Hide();
 
         if (FadeScreenController.Instance != null)
-            FadeScreenController.Instance.FadeAndExecute(() => StartCoroutine(SceneTeleportRoutine()));
+            FadeScreenController.Instance.FadeAndExecute(SceneTeleportRoutine);
         else
             StartCoroutine(SceneTeleportRoutine());
     }

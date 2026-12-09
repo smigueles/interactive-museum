@@ -2,12 +2,6 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-/// <summary>
-/// Controla un panel negro fullscreen con CanvasGroup para hacer fade in/out.
-/// Poné este script en un Canvas con un Image negra que ocupe toda la pantalla,
-/// con un componente CanvasGroup en el mismo objeto que la Image.
-/// Es un singleton: un solo FadeScreenController por escena.
-/// </summary>
 public class FadeScreenController : MonoBehaviour
 {
     public static FadeScreenController Instance { get; private set; }
@@ -34,30 +28,66 @@ public class FadeScreenController : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Hace fade a negro, ejecuta la acción (ej: mover al jugador), y vuelve a aclarar.
-    /// Es el método que vas a llamar desde el trigger de teleport.
-    /// </summary>
     public void FadeAndExecute(Action duringBlackScreen)
+    {
+        StartCoroutine(FadeRoutine(() =>
+        {
+            duringBlackScreen?.Invoke();
+            return null;
+        }));
+    }
+
+    public void FadeAndExecute(Func<IEnumerator> duringBlackScreen)
     {
         StartCoroutine(FadeRoutine(duringBlackScreen));
     }
 
-    private IEnumerator FadeRoutine(Action duringBlackScreen)
+    private IEnumerator FadeRoutine(Func<IEnumerator> duringBlackScreen)
     {
-        yield return StartCoroutine(Fade(0f, 1f)); // a negro
+        yield return StartCoroutine(Fade(0f, 1f));
 
-        duringBlackScreen?.Invoke(); // acá se teletransporta al jugador, pantalla ya está negra
+        if (duringBlackScreen != null)
+        {
+            IEnumerator routine = duringBlackScreen();
+            if (routine != null)
+                yield return StartCoroutine(routine);
+        }
 
-        yield return new WaitForSeconds(0.1f); // pequeño respiro para que no se sienta instantáneo
-        yield return StartCoroutine(Fade(1f, 0f)); // vuelve a aclarar
+        yield return new WaitForSeconds(0.1f);
+        yield return StartCoroutine(Fade(1f, 0f));
+    }
+
+    /// <summary>
+    /// Pone la pantalla en negro de una, sin animación, y oculta el crosshair.
+    /// Para usar antes de que se vea cualquier frame de una escena recién cargada.
+    /// </summary>
+    public void SetBlackInstant()
+    {
+        if (fadeCanvasGroup == null) return;
+        fadeCanvasGroup.alpha = 1f;
+        fadeCanvasGroup.blocksRaycasts = true;
+
+        if (CrosshairController.Instance != null)
+            CrosshairController.Instance.SetVisible(false);
+    }
+
+    /// <summary>
+    /// Fade desde negro hacia transparente, mostrando el crosshair al terminar.
+    /// </summary>
+    public void FadeIn()
+    {
+        StartCoroutine(Fade(1f, 0f));
     }
 
     private IEnumerator Fade(float from, float to)
     {
         if (fadeCanvasGroup == null) yield break;
 
-        fadeCanvasGroup.blocksRaycasts = true; // bloquea clicks/interacción mientras está en negro
+        // Si vamos HACIA negro (to >= 1), ocultamos el crosshair de entrada.
+        if (to >= 1f && CrosshairController.Instance != null)
+            CrosshairController.Instance.SetVisible(false);
+
+        fadeCanvasGroup.blocksRaycasts = true;
         float elapsed = 0f;
 
         while (elapsed < fadeDuration)
@@ -68,6 +98,10 @@ public class FadeScreenController : MonoBehaviour
         }
 
         fadeCanvasGroup.alpha = to;
-        fadeCanvasGroup.blocksRaycasts = (to >= 1f); // solo bloquea si quedó en negro total
+        fadeCanvasGroup.blocksRaycasts = (to >= 1f);
+
+        // Si llegamos a transparente del todo (to <= 0), mostramos el crosshair de nuevo.
+        if (to <= 0f && CrosshairController.Instance != null)
+            CrosshairController.Instance.SetVisible(true);
     }
 }

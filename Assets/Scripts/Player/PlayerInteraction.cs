@@ -5,24 +5,27 @@ public class PlayerInteraction : MonoBehaviour
     public float interactDistance = 7f;
     public Camera playerCamera;
 
-    [Header("Tecla para mostrar el tooltip (mantener apretada)")]
+    [Header("Tecla para mostrar el tooltip de escultura (mantener apretada)")]
     public KeyCode interactKey = KeyCode.F;
 
-    [Header("UI de tooltip (referenciá tu Text/TextMeshPro acá)")]
-    public GameObject tooltipPanel;   // el panel/fondo del tooltip, se activa/desactiva
-    public TMPro.TextMeshProUGUI tooltipText; // si usás TextMeshPro. Si usás UI.Text legacy, cambiá el tipo.
+    [Header("Tecla para confirmar (guardar en diario / entrar al portal)")]
+    public KeyCode confirmKey = KeyCode.E;
 
-    private Sculpture currentSculpture; // guarda a qué escultura estamos mirando ahora
-    private string lastHitName = ""; // solo para el log de diagnóstico
+    [Header("UI de tooltip (escultura)")]
+    public GameObject tooltipPanel;
+    public TMPro.TextMeshProUGUI tooltipText;
+
+    [Header("Referencia propia, para pasarle el teletransporte al portal")]
+    public CharacterController characterController;
+
+    private Sculpture currentSculpture;
+    private TeleportPortal currentPortal;
+    private string lastHitName = "";
 
     private void OnEnable()
     {
-        // Cuando este script se vuelve a activar (al salir de Pausa o del Diario,
-        // por ejemplo), olvidamos qué pieza creíamos estar mirando. Así, si
-        // seguís apuntando a la misma escultura de antes, el próximo Update()
-        // la trata como "recién detectada" y re-sincroniza el crosshair
-        // (color + hint) en vez de dejarlo en el estado forzado por la pausa.
         currentSculpture = null;
+        currentPortal = null;
     }
 
     void Update()
@@ -36,65 +39,102 @@ public class PlayerInteraction : MonoBehaviour
 
         if (Physics.Raycast(ray, out hit, interactDistance))
         {
-            // Buscamos el componente Sculpture (o cualquier subclase: Egyptian/Greek/Renaissance)
-            // GetComponentInParent: busca en el objeto con el collider Y hacia arriba en la jerarquía,
-            // así funciona aunque el collider esté en un hijo y el script en el contenedor padre.
             Sculpture sculpture = hit.collider.GetComponentInParent<Sculpture>();
+            TeleportPortal portal = sculpture == null ? hit.collider.GetComponentInParent<TeleportPortal>() : null;
 
-            // DIAGNÓSTICO TEMPORAL: borrá este bloque cuando el highlight ande.
             if (hit.collider.name != lastHitName)
             {
                 lastHitName = hit.collider.name;
-                Debug.Log($"Raycast pegó en '{hit.collider.name}' | Sculpture encontrada: {(sculpture != null ? sculpture.SculptureName : "NINGUNA")}");
+                string found = sculpture != null ? sculpture.SculptureName
+                              : portal != null ? "Portal:" + portal.displayName
+                              : "NINGUNA";
+                Debug.Log($"Raycast pegó en '{hit.collider.name}' | Encontrado: {found}");
             }
 
             if (sculpture != null)
             {
-                // Si es una escultura distinta a la que ya estábamos mirando:
-                // apagamos highlight/tooltip de la anterior, prendemos highlight de la nueva.
-                // El tooltip NO se muestra automático: solo el highlight es pasivo.
-                if (sculpture != currentSculpture)
-                {
-                    if (currentSculpture != null) currentSculpture.SetHighlight(false);
+                HandlePortalExit();
+                HandleSculpture(sculpture);
+                return;
+            }
 
-                    currentSculpture = sculpture;
-                    currentSculpture.SetHighlight(true);
-                    HideTooltip(); // por si quedó abierto de la pieza anterior
-
-                    // Crosshair: avisa que hay algo interactuable. No hace falta
-                    // asignar nada a mano, CrosshairController es un singleton.
-                    if (CrosshairController.Instance != null) CrosshairController.Instance.SetActive(true);
-                }
-
-                // Tooltip: se muestra SOLO mientras mantenés F apretado mirando la pieza
-                if (Input.GetKey(interactKey))
-                {
-                    ShowTooltip(sculpture.GetTooltip());
-                }
-                else
-                {
-                    HideTooltip();
-                }
-
-                // Guardar en la bitácora con E (solo una vez por pieza, Journal se encarga de eso)
-                if (Input.GetKeyDown(KeyCode.E) && JournalManager.Instance != null)
-                {
-                    JournalManager.Instance.AddEntry(sculpture.SculptureName, sculpture.GetTooltip());
-                }
-
-                return; // ya resolvimos este frame, no seguimos
+            if (portal != null && !portal.IsTeleporting)
+            {
+                HandleSculptureExit();
+                HandlePortal(portal);
+                return;
             }
         }
 
-        // Si llegamos acá: el raycast no pegó en nada, o pegó en algo sin componente Sculpture
-        if (currentSculpture != null)
+        HandleSculptureExit();
+        HandlePortalExit();
+    }
+
+    private void HandleSculpture(Sculpture sculpture)
+    {
+        if (sculpture != currentSculpture)
         {
-            currentSculpture.SetHighlight(false);
-            currentSculpture = null;
+            if (currentSculpture != null) currentSculpture.SetHighlight(false);
+            currentSculpture = sculpture;
+            currentSculpture.SetHighlight(true);
             HideTooltip();
 
-            if (CrosshairController.Instance != null) CrosshairController.Instance.SetActive(false);
+            if (CrosshairController.Instance != null) CrosshairController.Instance.SetActive(true);
         }
+
+        if (Input.GetKey(interactKey))
+            ShowTooltip(sculpture.GetTooltip());
+        else
+            HideTooltip();
+
+        if (Input.GetKeyDown(confirmKey) && JournalManager.Instance != null)
+            JournalManager.Instance.AddEntry(sculpture.SculptureName, sculpture.GetTooltip());
+    }
+
+    private void HandleSculptureExit()
+    {
+        if (currentSculpture == null) return;
+        currentSculpture.SetHighlight(false);
+        currentSculpture = null;
+        HideTooltip();
+
+        if (currentPortal == null && CrosshairController.Instance != null)
+            CrosshairController.Instance.SetActive(false);
+    }
+
+    private void HandlePortal(TeleportPortal portal)
+    {
+        if (portal != currentPortal)
+        {
+            if (currentPortal != null) currentPortal.SetHighlight(false);
+            currentPortal = portal;
+            currentPortal.SetHighlight(true);
+
+            if (CrosshairController.Instance != null)
+                CrosshairController.Instance.SetVisible(false); // crosshair oculto del todo mientras se ve el cartel
+
+            if (TeleportPromptUI.Instance != null) TeleportPromptUI.Instance.Show(portal.GetPrompt());
+        }
+
+        if (Input.GetKeyDown(confirmKey))
+        {
+            if (TeleportPromptUI.Instance != null) TeleportPromptUI.Instance.Hide();
+
+            portal.SetHighlight(false);
+            portal.RequestTeleport(transform, characterController);
+            currentPortal = null;
+        }
+    }
+
+    private void HandlePortalExit()
+    {
+        if (currentPortal == null) return;
+        currentPortal.SetHighlight(false);
+        currentPortal = null;
+        if (TeleportPromptUI.Instance != null) TeleportPromptUI.Instance.Hide();
+
+        if (CrosshairController.Instance != null)
+            CrosshairController.Instance.SetVisible(true); // vuelve a aparecer al dejar de mirar el portal
     }
 
     void ShowTooltip(string text)
@@ -102,27 +142,21 @@ public class PlayerInteraction : MonoBehaviour
         if (tooltipPanel != null) tooltipPanel.SetActive(true);
         if (tooltipText != null) tooltipText.text = text;
 
-        // Mientras se ve el tooltip completo, el hint del crosshair ("F: Inspeccionar...")
-        // sobra ahí mismo y se pisa con el texto real: lo ocultamos.
-        if (CrosshairController.Instance != null) CrosshairController.Instance.SetHintVisible(false);
+        if (CrosshairController.Instance != null)
+            CrosshairController.Instance.SetVisible(false);
     }
 
     void HideTooltip()
     {
         if (tooltipPanel != null) tooltipPanel.SetActive(false);
 
-        // Al soltar F (o al perder la pieza), el hint vuelve. Si además se perdió
-        // la pieza del todo, el SetActive(false) de más abajo lo vuelve a tapar
-        // en el mismo frame, así que no hay parpadeo.
-        if (CrosshairController.Instance != null) CrosshairController.Instance.SetHintVisible(true);
+        if (CrosshairController.Instance != null)
+        {
+            CrosshairController.Instance.SetVisible(true);
+            CrosshairController.Instance.SetHintVisible(currentSculpture != null);
+        }
     }
 
-    /// <summary>
-    /// Apaga de una todo el feedback visual propio (tooltip + crosshair activo/hint),
-    /// sin esperar al próximo Update(). Lo llaman JournalManager.Open() y
-    /// PauseMenuManager.Pause() justo antes de desactivar este script, para que
-    /// no quede nada de esto colgado en pantalla tapándose con el diario/pausa.
-    /// </summary>
     public void ForceHideInteractionUI()
     {
         if (tooltipPanel != null) tooltipPanel.SetActive(false);
@@ -130,7 +164,9 @@ public class PlayerInteraction : MonoBehaviour
         if (CrosshairController.Instance != null)
         {
             CrosshairController.Instance.SetActive(false);
-            CrosshairController.Instance.SetHintVisible(false);
+            CrosshairController.Instance.SetVisible(true);
         }
+
+        if (TeleportPromptUI.Instance != null) TeleportPromptUI.Instance.Hide();
     }
 }
