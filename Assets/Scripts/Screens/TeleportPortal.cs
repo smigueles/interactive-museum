@@ -2,11 +2,6 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Portal de teletransporte activado por mirada (raycast), no por contacto.
-/// Ponelo en el GameObject del pilar/orbe, con un Collider (no hace falta
-/// que sea Trigger, podés dejarlo sólido para que el jugador lo esquive).
-/// </summary>
 public class TeleportPortal : MonoBehaviour
 {
     [Header("Escena destino")]
@@ -77,16 +72,25 @@ public class TeleportPortal : MonoBehaviour
         {
             playerTransform.position = spawnObj.transform.position;
             playerTransform.rotation = spawnObj.transform.rotation;
+            if (FallRecovery.Instance != null)
+                FallRecovery.Instance.UpdateSafePosition(playerTransform.position, playerTransform.rotation);
         }
         else
         {
             Debug.LogWarning($"TeleportPortal: no se encontró '{destinationSpawnPointName}' en la escena {destinationSceneName}");
         }
 
-        if (cc != null) cc.enabled = true;
-
         if (RoomTracker.Instance != null)
             RoomTracker.Instance.SetCurrentRoom(destinationRoom);
+
+        // Da tiempo a que la física registre los colliders de la sala recién
+        // cargada antes de reactivar el movimiento del Player (evita que
+        // atraviese el piso si la carga terminó "demasiado rápido").
+        Physics.SyncTransforms();
+        yield return null;
+        yield return new WaitForFixedUpdate();
+
+        if (cc != null) cc.enabled = true;
 
         AsyncOperation unload = SceneManager.UnloadSceneAsync(previousScene);
         yield return unload;

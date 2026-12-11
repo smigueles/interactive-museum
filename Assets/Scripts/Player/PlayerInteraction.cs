@@ -8,7 +8,7 @@ public class PlayerInteraction : MonoBehaviour
     [Header("Tecla para mostrar el tooltip de escultura (mantener apretada)")]
     public KeyCode interactKey = KeyCode.F;
 
-    [Header("Tecla para confirmar (guardar en diario / entrar al portal)")]
+    [Header("Tecla para confirmar (guardar en diario / entrar al portal / interactuar con NPC)")]
     public KeyCode confirmKey = KeyCode.E;
 
     [Header("UI de tooltip (escultura)")]
@@ -20,12 +20,14 @@ public class PlayerInteraction : MonoBehaviour
 
     private Sculpture currentSculpture;
     private TeleportPortal currentPortal;
+    private NPCInteractableWalker currentNpc;
     private string lastHitName = "";
 
     private void OnEnable()
     {
         currentSculpture = null;
         currentPortal = null;
+        currentNpc = null;
     }
 
     void Update()
@@ -41,12 +43,14 @@ public class PlayerInteraction : MonoBehaviour
         {
             Sculpture sculpture = hit.collider.GetComponentInParent<Sculpture>();
             TeleportPortal portal = sculpture == null ? hit.collider.GetComponentInParent<TeleportPortal>() : null;
+            NPCInteractableWalker npc = (sculpture == null && portal == null) ? hit.collider.GetComponentInParent<NPCInteractableWalker>() : null;
 
             if (hit.collider.name != lastHitName)
             {
                 lastHitName = hit.collider.name;
                 string found = sculpture != null ? sculpture.SculptureName
                               : portal != null ? "Portal:" + portal.displayName
+                              : npc != null ? "NPC:" + npc.displayName
                               : "NINGUNA";
                 Debug.Log($"Raycast pegó en '{hit.collider.name}' | Encontrado: {found}");
             }
@@ -54,6 +58,7 @@ public class PlayerInteraction : MonoBehaviour
             if (sculpture != null)
             {
                 HandlePortalExit();
+                HandleNpcExit();
                 HandleSculpture(sculpture);
                 return;
             }
@@ -61,13 +66,23 @@ public class PlayerInteraction : MonoBehaviour
             if (portal != null && !portal.IsTeleporting)
             {
                 HandleSculptureExit();
+                HandleNpcExit();
                 HandlePortal(portal);
+                return;
+            }
+
+            if (npc != null)
+            {
+                HandleSculptureExit();
+                HandlePortalExit();
+                HandleNpc(npc);
                 return;
             }
         }
 
         HandleSculptureExit();
         HandlePortalExit();
+        HandleNpcExit();
     }
 
     private void HandleSculpture(Sculpture sculpture)
@@ -135,6 +150,39 @@ public class PlayerInteraction : MonoBehaviour
 
         if (CrosshairController.Instance != null)
             CrosshairController.Instance.SetVisible(true); // vuelve a aparecer al dejar de mirar el portal
+    }
+
+    private void HandleNpc(NPCInteractableWalker npc)
+    {
+        if (npc != currentNpc)
+        {
+            currentNpc = npc;
+
+            if (CrosshairController.Instance != null)
+                CrosshairController.Instance.SetVisible(false);
+
+            if (npc.CanInteract())
+            {
+                if (TeleportPromptUI.Instance != null) TeleportPromptUI.Instance.Show(npc.GetPrompt());
+            }
+        }
+
+        if (Input.GetKeyDown(confirmKey) && npc.CanInteract())
+        {
+            npc.Interact();
+            if (TeleportPromptUI.Instance != null) TeleportPromptUI.Instance.Hide();
+            currentNpc = null; // para que si lo seguís mirando, no se re-muestre hasta que vuelva a "entrar" en detección
+        }
+    }
+
+    private void HandleNpcExit()
+    {
+        if (currentNpc == null) return;
+        currentNpc = null;
+        if (TeleportPromptUI.Instance != null) TeleportPromptUI.Instance.Hide();
+
+        if (CrosshairController.Instance != null)
+            CrosshairController.Instance.SetVisible(true);
     }
 
     void ShowTooltip(string text)

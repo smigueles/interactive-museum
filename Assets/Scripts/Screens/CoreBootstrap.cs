@@ -38,6 +38,8 @@ public class CoreBootstrap : MonoBehaviour
         {
             playerTransform.position = spawnObj.transform.position;
             playerTransform.rotation = spawnObj.transform.rotation;
+            if (FallRecovery.Instance != null)
+                FallRecovery.Instance.UpdateSafePosition(playerTransform.position, playerTransform.rotation);
         }
         else
         {
@@ -46,6 +48,12 @@ public class CoreBootstrap : MonoBehaviour
 
         if (RoomTracker.Instance != null)
             RoomTracker.Instance.SetCurrentRoom(initialRoom);
+
+        // Da tiempo a que la física registre los colliders recién cargados
+        // antes de dejar que la gravedad/el movimiento actúen sobre el Player.
+        Physics.SyncTransforms();
+        yield return null;
+        yield return new WaitForFixedUpdate();
 
         if (playerController != null) playerController.enabled = true;
         if (playerMovement != null) playerMovement.enabled = true;
