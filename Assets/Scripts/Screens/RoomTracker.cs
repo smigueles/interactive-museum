@@ -5,7 +5,8 @@ public enum RoomId
 {
     Hall,
     Egipto,
-    Grecia
+    Grecia,
+    Renaissance
 }
 
 /// <summary>

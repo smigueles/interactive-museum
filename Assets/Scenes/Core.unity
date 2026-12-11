@@ -3817,6 +3817,9 @@ MonoBehaviour:
   - room: 2
     clip: {fileID: 8300000, guid: a0a49134cdbfce148a6efe7b1f70380e, type: 3}
     volume: 0.6
+  - room: 3
+    clip: {fileID: 8300000, guid: b1d919b4a5cd2e847ba37ec834f00a5f, type: 3}
+    volume: 0.6
   crossfadeDuration: 1.5
   musicMixerGroup: {fileID: -9114393622606864542, guid: 1c063869b28a37b49bc01db21fca8418, type: 2}
 --- !u!1 &1563274726
@@ -5217,7 +5220,7 @@ PrefabInstance:
       objectReference: {fileID: 346370851}
     - target: {fileID: 8284789369883408654, guid: a5afa4e37f148f440bf87f1154d86e5e, type: 3}
       propertyPath: mouseSensitivity
-      value: 2.5
+      value: 3.5
       objectReference: {fileID: 0}
     - target: {fileID: 9084580874410969872, guid: a5afa4e37f148f440bf87f1154d86e5e, type: 3}
       propertyPath: m_LocalPosition.x

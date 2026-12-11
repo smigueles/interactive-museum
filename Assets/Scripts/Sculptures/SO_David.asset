@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd69416675c0cf546bcf45b94642a09a, type: 3}
+  m_Name: SO_David
+  m_EditorClassIdentifier: Assembly-CSharp::RenaissanceSculptureData
+  sculptureName: David
+  baseTooltip: "Figura de m\xE1rmol de 5 metros que representa al h\xE9roe b\xEDblico
+    momentos antes de enfrentar a Goliat, sin la cabeza del gigante a sus pies como
+    en versiones anteriores del tema."
+  artist: "Miguel \xC1ngel Buonarroti"
+  yearOrPeriod: "1501\u20131504"
+  canonNote: "S\xEDntesis plena del canon: retoma el contrapposto griego, pero lo
+    carga de tensi\xF3n psicol\xF3gica y anat\xF3mica \u2014 el cuerpo ya no solo
+    se mide, tambi\xE9n piensa y decide."

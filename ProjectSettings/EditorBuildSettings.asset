@@ -20,5 +20,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Greek_Room.unity
     guid: f825a9be740004c48a42d067c0964ab7
+  - enabled: 1
+    path: Assets/Scenes/Renaissance_Room.unity
+    guid: 3e2e58d6401b0b848924cc890e50c68a
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

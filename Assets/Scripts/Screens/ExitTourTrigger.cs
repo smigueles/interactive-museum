@@ -2,53 +2,24 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Igual que TeleportTrigger, pero en vez de teletransportar a otra sala,
-/// ofrece salir del recorrido y volver al menú principal.
+/// Salida del recorrido por raycast (mismo criterio que Sculpture/Portal/NPC/Door):
+/// mirás el objeto, aparece el cartel, confirmás con E y volvés al menú principal.
+/// Necesita un Collider (no hace falta que sea Trigger) en este GameObject o un hijo,
+/// para que el raycast de PlayerInteraction lo detecte.
 /// </summary>
-[RequireComponent(typeof(BoxCollider))]
 public class ExitTourTrigger : MonoBehaviour
 {
     [Header("Escena del menú principal")]
     public string mainMenuSceneName = "MainMenu";
 
-    [Header("Confirmación")]
-    public KeyCode confirmKey = KeyCode.E;
-    public string promptMessage = "¿Salir del recorrido? [E]";
+    [Header("Texto del prompt")]
+    public string displayName = "el museo";
+    public string promptFormat = "¿Salir de {0}? [E]";
 
-    private bool playerInZone = false;
+    public string GetPrompt() => string.Format(promptFormat, displayName);
 
-    void OnTriggerEnter(Collider other)
+    public void ConfirmExit()
     {
-        if (!other.CompareTag("Player")) return;
-        playerInZone = true;
-
-        if (TeleportPromptUI.Instance != null)
-            TeleportPromptUI.Instance.Show(promptMessage);
-    }
-
-    void OnTriggerStay(Collider other)
-    {
-        if (!playerInZone || !other.CompareTag("Player")) return;
-
-        if (Input.GetKeyDown(confirmKey))
-        {
-            ConfirmExit();
-        }
-    }
-
-    void OnTriggerExit(Collider other)
-    {
-        if (!other.CompareTag("Player")) return;
-        playerInZone = false;
-
-        if (TeleportPromptUI.Instance != null) TeleportPromptUI.Instance.Hide();
-    }
-
-    private void ConfirmExit()
-    {
-        playerInZone = false;
-        if (TeleportPromptUI.Instance != null) TeleportPromptUI.Instance.Hide();
-
         Time.timeScale = 1f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;

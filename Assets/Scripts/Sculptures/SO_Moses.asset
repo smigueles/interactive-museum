@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd69416675c0cf546bcf45b94642a09a, type: 3}
+  m_Name: SO_Moses
+  m_EditorClassIdentifier: Assembly-CSharp::RenaissanceSculptureData
+  sculptureName: "Mois\xE9s"
+  baseTooltip: "Figura sentada de m\xE1rmol, parte del proyecto para la tumba del
+    Papa Julio II. Sostiene las Tablas de la Ley bajo el brazo, con una mirada de
+    furia contenida \u2014 el instante justo antes de levantarse."
+  artist: "Miguel \xC1ngel Buonarroti"
+  yearOrPeriod: "c. 1513\u20131515"
+  canonNote: "A diferencia de David, ac\xE1 el canon se tensiona hasta el l\xEDmite:
+    m\xFAsculos, barba y pa\xF1o en torsi\xF3n, como si el m\xE1rmol apenas pudiera
+    contener el movimiento interno de la figura."
